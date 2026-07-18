@@ -6,7 +6,16 @@ import joblib
 import plotly.express as px
 import base64
 import os
+import logging
 import time
+
+# --- CONFIGURACIÓN DEL SISTEMA DE LOGS ---
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+logger = logging.getLogger(__name__)
 
 # =====================================================================
 # 1. CONFIGURACIÓN DE PÁGINA E INTERFAZ PROFESIONAL
@@ -313,7 +322,7 @@ elif st.session_state['paso_actual'] == 'CARGA':
     if archivo_subido is not None:
         with col_centro:
             if not archivo_valido:
-                print(f"🚨 [LOG ALERT] CSV Rechazado por Anti-GIGO. Motivo: {error_tipo}.")
+                logger.warning(f"🚨 [LOG ALERT] CSV Rechazado por Anti-GIGO. Motivo: {error_tipo}")
                 if error_tipo == "estructura":
                     ui_alerta_error("<b>Error Crítico de Estructura:</b> Las columnas de su CSV no coinciden con la plantilla gerencial oficial.")
                     ui_alerta_warning(f"<b>Columnas detectadas en su archivo ({len(columnas_detectadas)}):</b><br><br><code>{', '.join(columnas_detectadas)}</code>", icono="description")
@@ -363,8 +372,8 @@ elif st.session_state['paso_actual'] == 'CARGA':
                     # ---> NUEVO: DETENER CRONÓMETRO Y REGISTRAR LOG <---
                     fin_inferencia = time.time()
                     tiempo_total = round(fin_inferencia - inicio_inferencia, 4)
-                    print(f"⏱️ [LOG] Inferencia completada en {tiempo_total} segundos para {n_empleados} empleados.")
-                    
+                    logger.info(f"⏱️ [LOG] Inferencia completada en {tiempo_total} segundos para {n_empleados} empleados.")
+
                     df_resultados = df_usuario.copy()
                     df_resultados['potencial_score'] = preds_potencial
                     df_resultados['area_ganadora_txt'] = pd.Series(preds_area_num).map(MAP_AREAS)
